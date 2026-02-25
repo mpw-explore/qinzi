@@ -36,13 +36,6 @@ pip install -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-（可选）若需本地 Bootstrap CSS：
-
-```bash
-mkdir -p static/css
-curl -sL "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" -o static/css/bootstrap.min.css
-```
-
 浏览器访问：<http://127.0.0.1:8000>。首页会跳转到人员列表；可添加人员、添加关系，点击人名进入某人亲属详情页。
 
 ## 部署
@@ -77,7 +70,7 @@ qinzi/
 - **relationship**：直接关系（from_person → to_person；类型：SPOUSE / BIO_PARENT / ADOPT_PARENT）
 - **family_closure**：祖先-后代闭包（ancestor_id, descendant_id, depth），用于预存「谁是谁的祖先/后代」及代数
 
-## 关于 family_closure 表为空
+## 关于 family_closure 表当前为空
 
 当前实现**未对 `family_closure` 做任何写入或读取**，因此该表会一直为空。
 
