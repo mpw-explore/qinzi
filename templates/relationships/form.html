@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}添加关系 - 家族关系{% endblock %}
+{% block content %}
+<h1 class="mb-4">添加关系</h1>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('relationship_add_post') }}">
+            <div class="mb-3 position-relative">
+                <label class="form-label">从（谁） *</label>
+                <input type="text" class="form-control" id="from_person_input" placeholder="输入姓名或ID，然后从列表中选择" autocomplete="off" required
+                    value="{% for p in persons %}{% if form and form.from_person_id == p.id %}{{ p.name }}{% endif %}{% endfor %}">
+                <input type="hidden" name="from_person_id" id="from_person_id" value="{{ form.from_person_id if form and form.from_person_id else '' }}">
+                <div class="list-group position-absolute shadow-sm" id="from_person_dropdown" style="display:none; z-index:1000; max-height:220px; overflow-y:auto; width:100%; top:100%; left:0; right:0; margin-top:2px;"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">关系类型 *</label>
+                <select class="form-select" name="relation_type">
+                    <option value="SPOUSE" {{ 'selected' if not form or form.relation_type == 'SPOUSE' else '' }}>配偶 (SPOUSE)</option>
+                    <option value="BIO_PARENT" {{ 'selected' if form and form.relation_type == 'BIO_PARENT' else '' }}>亲生父母 (BIO_PARENT)</option>
+                    <option value="ADOPT_PARENT" {{ 'selected' if form and form.relation_type == 'ADOPT_PARENT' else '' }}>养父母 (ADOPT_PARENT)</option>
+                </select>
+            </div>
+            <div class="mb-3 position-relative">
+                <label class="form-label">到（谁） *</label>
+                <input type="text" class="form-control" id="to_person_input" placeholder="输入姓名或ID，然后从列表中选择" autocomplete="off" required
+                    value="{% for p in persons %}{% if form and form.to_person_id == p.id %}{{ p.name }}{% endif %}{% endfor %}">
+                <input type="hidden" name="to_person_id" id="to_person_id" value="{{ form.to_person_id if form and form.to_person_id else '' }}">
+                <div class="list-group position-absolute shadow-sm" id="to_person_dropdown" style="display:none; z-index:1000; max-height:220px; overflow-y:auto; width:100%; top:100%; left:0; right:0; margin-top:2px;"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">开始日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="start_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ (form.start_date[:4] if form and form.start_date and len(form.start_date) >= 4 else '') }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="start_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if form and form.start_date and len(form.start_date) >= 7 and form.start_date[5:7] == '%02d'|format(i) else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="start_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if form and form.start_date and len(form.start_date) >= 10 and form.start_date[8:10] == '%02d'|format(i) else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="start_date" id="start_date" value="{{ form.start_date if form else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">结束日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="end_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ (form.end_date[:4] if form and form.end_date and len(form.end_date) >= 4 else '') }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="end_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if form and form.end_date and len(form.end_date) >= 7 and form.end_date[5:7] == '%02d'|format(i) else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="end_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if form and form.end_date and len(form.end_date) >= 10 and form.end_date[8:10] == '%02d'|format(i) else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="end_date" id="end_date" value="{{ form.end_date if form else '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('relationship_list') }}">取消</a>
+        </form>
+    </div>
+</div>
+<script>
+(function(){
+  var PERSONS = {{ persons_json|safe }};
+  var form = document.querySelector('form');
+  if (!form) return;
+  function buildDate(yId, mId, dId, outId) {
+    var y = document.getElementById(yId).value.trim();
+    var m = document.getElementById(mId).value.trim();
+    var d = document.getElementById(dId).value.trim();
+    var out = document.getElementById(outId);
+    if (y && m && d) out.value = y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    else out.value = '';
+  }
+  form.addEventListener('submit', function(e) {
+    buildDate('start_year','start_month','start_day','start_date');
+    buildDate('end_year','end_month','end_day','end_date');
+    var fromId = document.getElementById('from_person_id');
+    var toId = document.getElementById('to_person_id');
+    if (!fromId || !fromId.value) {
+      e.preventDefault();
+      document.getElementById('from_person_input').focus();
+      document.getElementById('from_person_input').setCustomValidity('请从列表中选择一名人员');
+      return;
+    }
+    if (!toId || !toId.value) {
+      e.preventDefault();
+      document.getElementById('to_person_input').focus();
+      document.getElementById('to_person_input').setCustomValidity('请从列表中选择一名人员');
+      return;
+    }
+    document.getElementById('from_person_input').setCustomValidity('');
+    document.getElementById('to_person_input').setCustomValidity('');
+  });
+
+  function setupCombobox(inputId, hiddenId, dropdownId) {
+    var input = document.getElementById(inputId);
+    var hidden = document.getElementById(hiddenId);
+    var dropdown = document.getElementById(dropdownId);
+    if (!input || !hidden || !dropdown) return;
+    function match(q, p) {
+      if (!q) return true;
+      q = q.toLowerCase();
+      return (p.name && p.name.toLowerCase().indexOf(q) !== -1) || (String(p.id).indexOf(q) !== -1);
+    }
+    function renderList(q) {
+      dropdown.innerHTML = '';
+      var list = PERSONS.filter(function(p) { return match(q, p); });
+      list.forEach(function(p) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'list-group-item list-group-item-action text-start';
+        el.textContent = p.name + ' (ID: ' + p.id + ')';
+        el.dataset.id = p.id;
+        el.dataset.name = p.name;
+        dropdown.appendChild(el);
+      });
+      dropdown.style.display = list.length ? 'block' : 'none';
+    }
+    function choose(id, name) {
+      hidden.value = id;
+      input.value = name;
+      dropdown.style.display = 'none';
+      input.setCustomValidity && input.setCustomValidity('');
+    }
+    function close() { dropdown.style.display = 'none'; }
+    input.addEventListener('focus', function() {
+      renderList(this.value.trim());
+    });
+    input.addEventListener('input', function() {
+      var q = this.value.trim();
+      if (!q) hidden.value = '';
+      else if (hidden.value) {
+        var cur = PERSONS.find(function(p) { return String(p.id) === String(hidden.value); });
+        if (cur && q !== cur.name) hidden.value = '';
+      }
+      renderList(q);
+    });
+    input.addEventListener('blur', function() {
+      setTimeout(close, 200);
+    });
+    dropdown.addEventListener('mousedown', function(e) {
+      var btn = e.target.closest('button[data-id]');
+      if (btn) {
+        e.preventDefault();
+        choose(btn.dataset.id, btn.dataset.name);
+      }
+    });
+    document.addEventListener('click', function(e) {
+      if (!input.contains(e.target) && !dropdown.contains(e.target)) close();
+    });
+  }
+  setupCombobox('from_person_input', 'from_person_id', 'from_person_dropdown');
+  setupCombobox('to_person_input', 'to_person_id', 'to_person_dropdown');
+})();
+</script>
+{% endblock %}

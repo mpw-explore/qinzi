@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}关系列表 - 家族关系{% endblock %}
+{% block content %}
+<h1 class="mb-4">关系列表</h1>
+<form method="get" action="{{ url_for('relationship_list') }}" class="mb-3 row g-2 align-items-end">
+    <div class="col-auto">
+        <label class="form-label mb-0">从谁（姓名）</label>
+        <input type="text" name="from_name" class="form-control" placeholder="输入姓名筛选" value="{{ from_name }}" style="width:12em">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">筛选</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('relationship_list') }}">清空</a>
+    </div>
+</form>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>从（谁）</th>
+                    <th>关系类型</th>
+                    <th>到（谁）</th>
+                    <th>开始日期</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in relationships %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td><a href="{{ url_for('person_detail', person_id=r.from_person_id) }}">{{ persons.get(r.from_person_id).name if persons.get(r.from_person_id) else r.from_person_id }}</a></td>
+                    <td>{{ r.relation_type.value }}</td>
+                    <td><a href="{{ url_for('person_detail', person_id=r.to_person_id) }}">{{ persons.get(r.to_person_id).name if persons.get(r.to_person_id) else r.to_person_id }}</a></td>
+                    <td>{{ r.start_date or '—' }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for('relationship_edit_form', relationship_id=r.id) }}">编辑</a>
+                        <form method="post" action="{{ url_for('relationship_delete', relationship_id=r.id) }}" class="d-inline" onsubmit="return confirm('确定删除这条关系？');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-muted">暂无关系，<a href="{{ url_for('relationship_add_form') }}">添加关系</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

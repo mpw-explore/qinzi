@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}编辑关系 - 家族关系{% endblock %}
+{% block content %}
+<h1 class="mb-4">编辑关系</h1>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('relationship_edit_post', relationship_id=relationship.id) }}">
+            <div class="mb-3">
+                <label class="form-label">从（谁） *</label>
+                <select class="form-select" name="from_person_id" required>
+                    <option value="">请选择</option>
+                    {% for p in persons %}
+                    <option value="{{ p.id }}" {{ 'selected' if p.id == relationship.from_person_id else '' }}>{{ p.name }} (ID: {{ p.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">关系类型 *</label>
+                <select class="form-select" name="relation_type">
+                    <option value="SPOUSE" {{ 'selected' if relationship.relation_type.value == 'SPOUSE' else '' }}>配偶 (SPOUSE)</option>
+                    <option value="BIO_PARENT" {{ 'selected' if relationship.relation_type.value == 'BIO_PARENT' else '' }}>亲生父母 (BIO_PARENT)</option>
+                    <option value="ADOPT_PARENT" {{ 'selected' if relationship.relation_type.value == 'ADOPT_PARENT' else '' }}>养父母 (ADOPT_PARENT)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">到（谁） *</label>
+                <select class="form-select" name="to_person_id" required>
+                    <option value="">请选择</option>
+                    {% for p in persons %}
+                    <option value="{{ p.id }}" {{ 'selected' if p.id == relationship.to_person_id else '' }}>{{ p.name }} (ID: {{ p.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">开始日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="start_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ relationship.start_date.year if relationship.start_date else '' }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="start_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if relationship.start_date and relationship.start_date.month == i else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="start_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if relationship.start_date and relationship.start_date.day == i else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="start_date" id="start_date" value="{{ relationship.start_date.isoformat() if relationship.start_date else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">结束日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="end_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ relationship.end_date.year if relationship.end_date else '' }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="end_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if relationship.end_date and relationship.end_date.month == i else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="end_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if relationship.end_date and relationship.end_date.day == i else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="end_date" id="end_date" value="{{ relationship.end_date.isoformat() if relationship.end_date else '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('relationship_list') }}">取消</a>
+        </form>
+    </div>
+</div>
+<script>
+(function(){
+  var form = document.querySelector('form');
+  if (!form) return;
+  function buildDate(yId, mId, dId, outId) {
+    var y = document.getElementById(yId).value.trim();
+    var m = document.getElementById(mId).value.trim();
+    var d = document.getElementById(dId).value.trim();
+    var out = document.getElementById(outId);
+    if (y && m && d) out.value = y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    else out.value = '';
+  }
+  form.addEventListener('submit', function() {
+    buildDate('start_year','start_month','start_day','start_date');
+    buildDate('end_year','end_month','end_day','end_date');
+  });
+})();
+</script>
+{% endblock %}

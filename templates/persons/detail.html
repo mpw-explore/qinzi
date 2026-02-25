@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }} - 亲属 - 家族关系{% endblock %}
+{% block extra_css %}
+<style>
+tr.spouse-row { border-left: 3px solid rgba(44,95,79,0.4); background-color: rgba(0,0,0,0.02); }
+</style>
+{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('person_list') }}">人员列表</a></li>
+        <li class="breadcrumb-item active">{{ person.name }}</li>
+    </ol>
+</nav>
+<h1 class="mb-4">{{ person.name }} 的亲属</h1>
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">本人信息</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>姓名</strong> {{ person.name }}</p>
+                <p class="mb-1"><strong>性别</strong> {{ person.gender.value if person.gender else '—' }}</p>
+                <p class="mb-1"><strong>出生日期</strong> {{ person.birth_date or '—' }}</p>
+                {% if person.death_date %}<p class="mb-1"><strong>逝世日期</strong> {{ person.death_date }}</p>{% endif %}
+                <a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('person_edit_form', person_id=person.id) }}">编辑</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        {% set cat_list = [
+            ('ancestors', '祖先', relatives_by_category.ancestors),
+            ('descendants', '后代', relatives_by_category.descendants),
+            ('siblings', '兄弟姐妹', relatives_by_category.siblings),
+            ('sibling_children', '兄弟姐妹的子女（侄子/外甥等）', relatives_by_category.sibling_children),
+            ('nephew_niece_children', '侄子/外甥的子女', relatives_by_category.nephew_niece_children),
+            ('grandparent_siblings', '祖辈的兄弟姐妹（伯公/叔公/姑婆/舅公/姨婆）', relatives_by_category.grandparent_siblings),
+            ('uncles_aunts', '伯叔姑姨', relatives_by_category.uncles_aunts),
+            ('cousins', '表亲堂亲', relatives_by_category.cousins),
+            ('spouse_and_blood', '配偶及其血亲', relatives_by_category.spouse_and_blood),
+        ] %}
+        {% for cat_key, cat_name, items in cat_list %}
+        {% if items %}
+        <div class="card mb-3">
+            <div class="card-header">{{ cat_name }}（{{ items|length }} 人）</div>
+            <div class="card-body">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>与本人的关系</th>
+                            <th>性别</th>
+                            <th>出生日期</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in items %}
+                        <tr class="{{ 'spouse-row' if (r.is_spouse | default(false)) else '' }}">
+                            <td><a href="{{ url_for('person_detail', person_id=r.person.id) }}">{{ r.person.name }}</a></td>
+                            <td>{{ r.relation_label }}</td>
+                            <td>{{ r.person.gender.value if r.person.gender else '—' }}</td>
+                            <td>{{ r.person.birth_date or '—' }}</td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('person_detail', person_id=r.person.id) }}">查看TA的亲属</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% set total = relatives_by_category.ancestors|length + relatives_by_category.descendants|length + relatives_by_category.siblings|length + relatives_by_category.sibling_children|length + relatives_by_category.nephew_niece_children|length + relatives_by_category.grandparent_siblings|length + relatives_by_category.uncles_aunts|length + relatives_by_category.cousins|length + relatives_by_category.spouse_and_blood|length %}
+        {% if total == 0 %}
+        <p class="text-muted">暂无录入的亲属关系。请在「关系列表」中添加配偶、父母/子女等关系，系统会自动推导兄弟姐妹、伯叔姑姨、表亲堂亲等。</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

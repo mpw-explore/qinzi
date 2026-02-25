@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑人员' if is_edit else '添加人员' }} - 家族关系{% endblock %}
+{% block content %}
+<h1 class="mb-4">{{ '编辑人员' if is_edit else '添加人员' }}</h1>
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('person_edit_post', person_id=person.id) if is_edit else url_for('person_add_post') }}">
+            <div class="mb-3">
+                <label class="form-label">姓名 *</label>
+                <input class="form-control" type="text" name="name" required value="{{ person.name if person else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">性别</label>
+                <select class="form-select" name="gender">
+                    <option value="UNKNOWN" {{ 'selected' if (not person or person.gender.value == 'UNKNOWN') else '' }}>未知</option>
+                    <option value="MALE" {{ 'selected' if (person and person.gender.value == 'MALE') else '' }}>男</option>
+                    <option value="FEMALE" {{ 'selected' if (person and person.gender.value == 'FEMALE') else '' }}>女</option>
+                    <option value="OTHER" {{ 'selected' if (person and person.gender.value == 'OTHER') else '' }}>其他</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">出生日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="birth_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ person.birth_date.year if person and person.birth_date else '' }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="birth_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if person and person.birth_date and person.birth_date.month == i else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="birth_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if person and person.birth_date and person.birth_date.day == i else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="birth_date" id="birth_date" value="{{ person.birth_date.isoformat() if person and person.birth_date else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">逝世日期</label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="number" id="death_year" class="form-control" min="1900" max="2030" placeholder="年" value="{{ person.death_date.year if person and person.death_date else '' }}" style="width:5.5em">
+                    </div>
+                    <div class="col-auto">
+                        <select id="death_month" class="form-select date-month" style="width:auto">
+                            <option value="">月</option>
+                            {% for i in range(1, 13) %}
+                            <option value="{{ i }}" {{ 'selected' if person and person.death_date and person.death_date.month == i else '' }}>{{ i }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select id="death_day" class="form-select date-day" style="width:auto">
+                            <option value="">日</option>
+                            {% for i in range(1, 32) %}
+                            <option value="{{ i }}" {{ 'selected' if person and person.death_date and person.death_date.day == i else '' }}>{{ i }}日</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="death_date" id="death_date" value="{{ person.death_date.isoformat() if person and person.death_date else '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('person_list') }}">取消</a>
+        </form>
+    </div>
+</div>
+<script>
+(function(){
+  var form = document.querySelector('form');
+  if (!form) return;
+  function buildDate(yId, mId, dId, outId) {
+    var y = document.getElementById(yId).value.trim();
+    var m = document.getElementById(mId).value.trim();
+    var d = document.getElementById(dId).value.trim();
+    var out = document.getElementById(outId);
+    if (y && m && d) out.value = y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    else out.value = '';
+  }
+  form.addEventListener('submit', function() {
+    buildDate('birth_year','birth_month','birth_day','birth_date');
+    buildDate('death_year','death_month','death_day','death_date');
+  });
+})();
+</script>
+{% endblock %}

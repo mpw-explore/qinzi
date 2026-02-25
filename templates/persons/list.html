@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}人员列表 - 家族关系{% endblock %}
+{% block content %}
+<h1 class="mb-4">人员列表</h1>
+<form class="d-flex gap-2 mb-4" method="get" action="{{ url_for('person_list') }}">
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="按姓名搜索">
+    <button class="btn btn-primary" type="submit">搜索</button>
+</form>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>出生日期</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in persons %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td><a href="{{ url_for('person_detail', person_id=p.id) }}">{{ p.name }}</a></td>
+                    <td>{{ p.gender.value if p.gender else 'UNKNOWN' }}</td>
+                    <td>{{ p.birth_date or '—' }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('person_detail', person_id=p.id) }}">查看亲属</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('person_edit_form', person_id=p.id) }}">编辑</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">暂无人员，<a href="{{ url_for('person_add_form') }}">添加人员</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
