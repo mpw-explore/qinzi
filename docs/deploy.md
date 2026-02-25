@@ -59,6 +59,9 @@ docker compose up -d
 
 之后只要**不删卷**，MySQL 的数据都在卷里，重启、再次 `docker compose up` 都是**用同一份数据**，旧数据会保留。
 
+**初始化导入**
+docker compose exec -T mysql mysql -u root -p'xxxxxx' qinzi < qinzi-2026-02-25-10-47-25.sql
+
 **再次运行时数据是否还在**：
 
 - `docker compose down` 再 `docker compose up -d`：**只删容器，不删卷** → 数据**还在**。
