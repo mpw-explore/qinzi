@@ -1,0 +1,20 @@
+# systemd 单元：家族关系应用（uvicorn）
+# 安装：sudo cp deploy/qinzi.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# 若代码不在 /opt/qinzi，请修改 WorkingDirectory 与 ExecStart 中的路径
+
+[Unit]
+Description=Qinzi Family Relationship App
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/qinzi
+Environment="PATH=/opt/qinzi/.venv/bin"
+ExecStart=/opt/qinzi/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

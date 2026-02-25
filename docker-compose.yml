@@ -1,0 +1,38 @@
+# 一键启动应用 + MySQL（生产环境建议配合 Nginx 反向代理）
+# 使用前：cp .env.example .env 并修改 MYSQL_PASSWORD；使用容器内 MySQL 时 MYSQL_HOST=mysql
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # 使用本 compose 中的 MySQL 时，主机名为服务名
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # MySQL 仅用 root：不设置 MYSQL_USER（官方镜像禁止 MYSQL_USER=root）
+  # 应用用 .env 中的 MYSQL_USER/MYSQL_PASSWORD 连接，若为 root 则密码需与 MYSQL_ROOT_PASSWORD 一致
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-qinzi_root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-qinzi}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

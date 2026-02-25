@@ -45,6 +45,15 @@ curl -sL "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.cs
 
 浏览器访问：<http://127.0.0.1:8000>。首页会跳转到人员列表；可添加人员、添加关系，点击人名进入某人亲属详情页。
 
+## 部署
+
+生产环境部署说明见 **[docs/deploy.md](docs/deploy.md)**，包含：
+
+- **Docker Compose**：一键启动应用 + MySQL（`docker compose up -d`）
+- **Linux 主机部署**：systemd 管理进程 + 可选 Nginx 反向代理与 HTTPS
+
+项目内已提供 `Dockerfile`、`docker-compose.yml` 以及 `deploy/` 下的 systemd、Nginx 示例配置。
+
 ## 项目结构（简要）
 
 ```
