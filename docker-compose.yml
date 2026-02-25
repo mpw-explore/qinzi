@@ -4,6 +4,8 @@
 services:
   app:
     build: .
+    image: maopengwei/qinzi:latest
+    # 服务器上拉取用 image；本地要重新构建镜像时改为 build: . 或两行都保留：build: . 与 image: maopengwei/qinzi:latest
     ports:
       - "8000:8000"
     env_file:
